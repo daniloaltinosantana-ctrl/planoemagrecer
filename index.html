@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Registro">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="stylesheet" href="estilo.css">
+<title>Registro semanal</title>
+</head>
+<body>
+
+<div id="aviso" class="aviso" hidden></div>
+
+<!-- ================= painel ================= -->
+<main id="painel" class="wrap" hidden>
+  <header class="topo">
+    <div>
+      <h1>Registro</h1>
+      <p id="subtitulo"></p>
+    </div>
+    <button class="redondo" id="btnPerfil" type="button" aria-label="Perfil">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3.2"/><path d="M6.2 18.4c1.3-2 3.4-3.1 5.8-3.1s4.5 1.1 5.8 3.1"/></svg>
+    </button>
+  </header>
+  <div id="lembrete"></div>
+  <div id="faixaBloco" class="faixa-bloco"></div>
+  <div id="conteudo"></div>
+</main>
+
+<div class="barra" id="barra" hidden><button id="abrir" class="primario" type="button">Registrar semana</button></div>
+
+<!-- ================= perfil / primeiro uso ================= -->
+<section class="tela" id="telaPerfil" aria-labelledby="tituloPerfil">
+  <nav class="nav">
+    <button class="nav-b" id="cancelarPerfil" type="button">Cancelar</button>
+    <h2 id="tituloPerfil">Antes de começar</h2>
+    <span></span>
+  </nav>
+  <div class="wrap">
+    <p class="intro" id="introPerfil">Esses dados definem seu gasto calórico, o ritmo esperado e as metas. Tudo fica só neste aparelho.</p>
+
+    <h3 class="cab-grupo">Você</h3>
+    <div class="grupo">
+      <label class="lf"><span>Nome</span><input id="pNome" autocomplete="given-name" placeholder="Opcional"></label>
+      <div class="lf"><span>Sexo</span>
+        <div class="seg">
+          <input type="radio" name="pSexo" id="pSexoM" value="M"><label for="pSexoM">Masc.</label>
+          <input type="radio" name="pSexo" id="pSexoF" value="F"><label for="pSexoF">Fem.</label>
+        </div>
+      </div>
+      <label class="lf"><span>Altura</span><input id="pAltura" inputmode="decimal" placeholder="184"><em>cm</em></label>
+      <label class="lf"><span>Idade</span><input id="pIdade" inputmode="numeric" placeholder="32"><em>anos</em></label>
+      <label class="lf"><span>Peso inicial</span><input id="pPeso" inputmode="decimal" placeholder="116,7"><em>kg</em></label>
+      <label class="lf"><span>Início</span><input id="pInicio" type="date"></label>
+    </div>
+
+    <h3 class="cab-grupo">Plano</h3>
+    <div class="grupo">
+      <label class="lf"><span>Atividade</span>
+        <select id="pAtividade">
+          <option value="1.2">Sedentário</option>
+          <option value="1.375">Leve</option>
+          <option value="1.55">Moderado</option>
+          <option value="1.725">Intenso</option>
+        </select>
+      </label>
+      <div class="lf col"><span>Déficit inicial</span>
+        <div class="seg">
+          <input type="radio" name="pDeficit" id="pD20" value="0.20"><label for="pD20">20%</label>
+          <input type="radio" name="pDeficit" id="pD25" value="0.25"><label for="pD25">25%</label>
+          <input type="radio" name="pDeficit" id="pD30" value="0.30"><label for="pD30">30%</label>
+        </div>
+      </div>
+    </div>
+    <p class="nota">Leve: 1 a 3 treinos por semana. Moderado: 3 a 5. Intenso: 6 ou 7. O déficit diminui sozinho conforme a gordura cai, para não tirar de músculo.</p>
+
+    <h3 class="cab-grupo">Metas</h3>
+    <div class="grupo">
+      <label class="lf"><span>Primeira meta</span><input id="pMeta" inputmode="decimal"><em>kg</em></label>
+    </div>
+    <h3 class="cab-grupo">Zona de chegada</h3>
+    <div class="grupo">
+      <label class="lf"><span>De</span><input id="pZonaMin" inputmode="decimal"><em>kg</em></label>
+      <label class="lf"><span>Até</span><input id="pZonaMax" inputmode="decimal"><em>kg</em></label>
+    </div>
+    <p class="nota" id="dicaMetas">Em branco, o app usa as sugestões calculadas pela sua altura.</p>
+
+    <h3 class="cab-grupo">Rotina</h3>
+    <div class="grupo">
+      <label class="lf"><span>Refeições por dia</span>
+        <select id="pRefeicoes"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select>
+      </label>
+      <div class="lf col"><span>Dias de academia</span><div class="chips" id="pAcademia"></div></div>
+      <div class="lf col"><span>Dias de cardio</span><div class="chips" id="pCardio"></div></div>
+    </div>
+
+    <p class="status" id="statusPerfil"></p>
+    <button id="salvarPerfil" class="primario" type="button">Começar</button>
+
+    <div id="zonaPerigo">
+      <h3 class="cab-grupo">Dados do aparelho</h3>
+      <div class="grupo"><p class="info" id="infoArmazenamento"></p></div>
+      <button class="perigo" id="apagarTudo" type="button">Apagar todos os dados</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= semana ================= -->
+<section class="tela" id="form" aria-labelledby="tituloForm">
+  <nav class="nav">
+    <span></span>
+    <h2 id="tituloForm">Semana 0</h2>
+    <button class="nav-b forte" id="concluir" type="button">Concluir</button>
+  </nav>
+  <div class="wrap">
+    <p class="intro">Tudo é salvo na hora. Pode anexar as fotos ao longo da semana e fechar o app sem perder nada.</p>
+
+    <h3 class="cab-grupo">Pesagem</h3>
+    <div class="grupo">
+      <label class="lf"><span>Peso</span><input id="fPeso" inputmode="decimal" placeholder="—"><em>kg</em></label>
+      <label class="lf"><span>Cintura</span><input id="fCint" inputmode="decimal" placeholder="—"><em>cm</em></label>
+      <label class="lf"><span>Data</span><input id="fData" type="date"></label>
+    </div>
+
+    <h3 class="cab-grupo">Medidas de fita</h3>
+    <div class="grupo" id="camposMed"></div>
+    <p class="nota">Relaxado, de manhã, em jejum, sempre do mesmo jeito.</p>
+
+    <h3 class="cab-grupo">Fotos de progresso</h3>
+    <div class="slots3" id="slotsProg"></div>
+
+    <h3 class="cab-grupo">Os sete dias</h3>
+    <div class="grupo dias" id="slotsDias"></div>
+
+    <h3 class="cab-grupo">Observações</h3>
+    <div class="grupo"><textarea id="fObs" placeholder="Jejum, sono, energia, dores…"></textarea></div>
+
+    <p class="status" id="contagem"></p>
+    <button id="concluir2" class="primario" type="button">Concluir</button>
+    <button class="perigo" id="apagar" type="button" hidden>Apagar esta semana</button>
+  </div>
+</section>
+
+<!-- ================= visor ================= -->
+<div class="visor" id="visor" role="dialog" aria-label="Foto de progresso">
+  <div class="visor-topo">
+    <div class="t" id="visorTitulo"></div>
+    <button id="visorFechar" type="button">Fechar</button>
+  </div>
+  <div class="visor-img" id="visorArea"><img id="visorImg" alt=""></div>
+  <div class="visor-pe">
+    <div class="visor-dados" id="visorDados"></div>
+    <div class="visor-nav">
+      <button id="visorAnt" type="button">Anterior</button>
+      <button id="visorProx" type="button">Próxima</button>
+    </div>
+  </div>
+</div>
+
+<script src="modelo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
