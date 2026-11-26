@@ -14,6 +14,8 @@
   /* ================= utilidades ================= */
   const num = v => v.toFixed(1).replace('.', ',');
   const kg = v => (Number.isInteger(v) ? String(v) : num(v));
+  /* valor para campo de edição: sem arredondar, para não regravar 116,75 como 116,8 */
+  const campo = v => String(v).replace('.', ',');
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   function dec(v) {
     if (v == null) return null;
@@ -79,6 +81,11 @@
 
   async function carregarTudo() {
     perfil = (await ler('kv', s => s.get('perfil'))) || null;
+    /* completa campos ausentes (perfil de versão antiga ou backup incompleto) para o app não travar */
+    if (perfil) {
+      const pad = perfilPadrao();
+      for (const k in pad) if (perfil[k] === undefined || (Array.isArray(pad[k]) && !Array.isArray(perfil[k]))) perfil[k] = pad[k];
+    }
     ultimoBackup = (await ler('kv', s => s.get('ultimoBackup'))) || null;
     semanas = {}; (await ler('semanas', s => s.getAll())).forEach(x => { semanas[x.n] = x; });
     minis = {}; (await ler('mini', s => s.getAll())).forEach(x => { minis[x.n] = x.blob; });
@@ -534,8 +541,10 @@
     if (p !== null && p >= 30 && p <= 400) s.peso = p; else delete s.peso;
     const c = dec($('fCint').value);
     if (c !== null && c >= 30 && c <= 250) s.cintura = c; else delete s.cintura;
-    s.medidas = {};
-    medidasDoPerfil().forEach(([k]) => { const v = dec($('m_' + k).value); if (v !== null && v >= 10 && v <= 250) s.medidas[k] = v; });
+    /* preserva medidas que não estão no perfil atual (ex.: quadril após trocar o sexo) */
+    const meds = Object.assign({}, s.medidas || {});
+    medidasDoPerfil().forEach(([k]) => { const v = dec($('m_' + k).value); if (v !== null && v >= 10 && v <= 250) meds[k] = v; else delete meds[k]; });
+    s.medidas = meds;
     s.obs = $('fObs').value.trim();
     s.contagens = contar(Object.keys(formFotos));
     const temAlgo = typeof s.peso === 'number' || s.cintura || Object.keys(s.medidas).length || s.obs || Object.keys(formFotos).length;
@@ -633,11 +642,11 @@
     const s = semanas[n] || {};
     $('tituloForm').textContent = 'Semana ' + n;
     $('fData').value = s.data || isoData(dataDaSemana(n));
-    $('fPeso').value = typeof s.peso === 'number' ? num(s.peso) : '';
-    $('fCint').value = s.cintura ? num(s.cintura) : '';
+    $('fPeso').value = typeof s.peso === 'number' ? campo(s.peso) : '';
+    $('fCint').value = s.cintura ? campo(s.cintura) : '';
     $('fObs').value = s.obs || '';
     $('camposMed').innerHTML = medidasDoPerfil().map(([k, r]) =>
-      `<label class="lf"><span>${r}</span><input id="m_${k}" inputmode="decimal" placeholder="—" value="${med(s, k) ? num(med(s, k)) : ''}"><em>cm</em></label>`).join('');
+      `<label class="lf"><span>${r}</span><input id="m_${k}" inputmode="decimal" placeholder="—" value="${med(s, k) ? campo(med(s, k)) : ''}"><em>cm</em></label>`).join('');
     $('camposMed').querySelectorAll('input').forEach(i => { i.addEventListener('input', salvarAdiado); i.addEventListener('change', salvarAdiado); });
     const fotos = await ler('fotos', st => st.index('n').getAll(n));
     formFotos = {}; fotos.forEach(f => { formFotos[f.slot] = f.blob; });
@@ -822,7 +831,8 @@
   async function compartilharBackup() {
     const f = arquivoBackup; if (!f) return;
     try {
-      const dl = await downloadsPronto;
+      /* no iPhone, a folha de compartilhar precisa abrir direto do toque: sem await antes dela */
+      const dl = EMBUTIDO ? await downloadsPronto : null;
       if (dl) {
         await dl.save({ filename: f.name, data: f });
       } else if (EMBUTIDO) {

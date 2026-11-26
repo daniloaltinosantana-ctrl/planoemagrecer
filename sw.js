@@ -1,5 +1,5 @@
 /* Ao publicar uma nova versão, troque o número abaixo. É isso que faz o iPhone baixar a atualização. */
-const VERSAO = 'registro-v1';
+const VERSAO = 'registro-v2';
 
 const ARQUIVOS = [
   './', './index.html', './estilo.css', './modelo.js', './app.js', './manifest.webmanifest',
@@ -8,7 +8,8 @@ const ARQUIVOS = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSAO).then(c => c.addAll(ARQUIVOS)));
+  /* cache: 'reload' ignora a cópia do navegador, para não guardar arquivo antigo na versão nova */
+  e.waitUntil(caches.open(VERSAO).then(c => c.addAll(ARQUIVOS.map(u => new Request(u, { cache: 'reload' })))));
 });
 
 self.addEventListener('activate', e => {
